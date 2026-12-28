@@ -77,7 +77,7 @@ public class LoveApp {
         /**
          * 3. 创建 ChatClient 实例，defaultAdvisors(...) 中的 Advisor 会按 order 从小到大依次执行：
          * 1) memoryAdvisor：多轮对话记忆，按 chatId 读写历史消息（order 最小，最先执行）；
-         * 2) MyLoggerAdvisor：自定义日志 Advisor，打印用户提示词与模型响应；
+         * 2) MyLoggerAdvisor：自定义日志 Advisor（order=20，在 RAG/Re2 增强之后执行），打印完整提示词（system + 历史 + 增强后的 user）与模型响应；
          * 3) ReReadAdvisor（默认注释）：Re2 重读推理增强，把用户问题重复一遍再发给模型。
          * 注意：Advisor 都不是必须的。去掉 memoryAdvisor 仍可正常对话，但会失去多轮记忆；
          * 去掉日志类 Advisor 也可运行，只是不会自动打印 Advisor 日志。按需保留即可。

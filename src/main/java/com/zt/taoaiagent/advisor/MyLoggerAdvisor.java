@@ -8,8 +8,10 @@ import org.springframework.ai.chat.client.advisor.api.CallAdvisor;
 import org.springframework.ai.chat.client.advisor.api.CallAdvisorChain;
 import org.springframework.ai.chat.client.advisor.api.StreamAdvisor;
 import org.springframework.ai.chat.client.advisor.api.StreamAdvisorChain;
-import org.springframework.ai.chat.messages.MessageType;
+import org.springframework.ai.chat.messages.Message;
 import reactor.core.publisher.Flux;
+
+import java.util.List;
 
 
 @Slf4j
@@ -33,11 +35,16 @@ public class MyLoggerAdvisor implements CallAdvisor, StreamAdvisor {
     }
 
 
+    /**
+     * 打印完整提示词：system 提示词、历史记忆和用户消息。
+     * 依赖 order 大于增强类 Advisor（RAG / Re2），才能看到它们改写后的最终消息。
+     */
     private void logRequest(ChatClientRequest request) {
-        request.prompt().getInstructions().stream()
-                .filter(message -> MessageType.USER.equals(message.getMessageType()))
-                .reduce((previous, current) -> current)
-                .ifPresent(message -> log.info("用户提示词: {}", message.getText()));
+        List<Message> messages = request.prompt().getInstructions();
+        log.info("完整提示词（共 {} 条消息）：", messages.size());
+        for (Message message : messages) {
+            log.info("[{}] {}", message.getMessageType(), message.getText());
+        }
     }
 
     private void logResponse(ChatClientResponse chatClientResponse) {
@@ -55,9 +62,14 @@ public class MyLoggerAdvisor implements CallAdvisor, StreamAdvisor {
         return this.getClass().getSimpleName();
     }
 
+    /**
+     * 置于增强类 Advisor 之后执行：QuestionAnswerAdvisor 默认 order 为 0，
+     * ReReadAdvisor 默认 order 为 10，这里取 20，保证打印到改写后的最终提示词；
+     * 同时需小于内置 ChatModelCallAdvisor 的 Integer.MAX_VALUE。
+     */
     @Override
     public int getOrder() {
-        return 0;
+        return 20;
     }
 
 }

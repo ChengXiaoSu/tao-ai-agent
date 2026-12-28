@@ -30,16 +30,19 @@ import java.util.List;
 @Slf4j
 public class LoveAppVectorStoreInitializer implements ApplicationRunner {
 
+    private final MyTokenTextSplitter myTokenTextSplitter;
     private final VectorStore loveAppVectorStore;
     private final LoveAppDocumentLoader loveAppDocumentLoader;
     private final String ollamaBaseUrl;
 
     public LoveAppVectorStoreInitializer(@Qualifier("loveAppVectorStore") VectorStore loveAppVectorStore,
                                          LoveAppDocumentLoader loveAppDocumentLoader,
-                                         @Value("${spring.ai.ollama.base-url:http://localhost:11434}") String ollamaBaseUrl) {
+                                         @Value("${spring.ai.ollama.base-url:http://localhost:11434}") String ollamaBaseUrl,
+                                         MyTokenTextSplitter myTokenTextSplitter) {
         this.loveAppVectorStore = loveAppVectorStore;
         this.loveAppDocumentLoader = loveAppDocumentLoader;
         this.ollamaBaseUrl = ollamaBaseUrl;
+        this.myTokenTextSplitter = myTokenTextSplitter;
     }
 
     @Override
@@ -54,8 +57,10 @@ public class LoveAppVectorStoreInitializer implements ApplicationRunner {
             return;
         }
         try {
-            loveAppVectorStore.add(documents);
-            log.info("本地知识库初始化完成：{} 个文档片段", documents.size());
+            //自主切分
+            List<Document> splitDocuments = myTokenTextSplitter.splitCustomized(documents);
+            loveAppVectorStore.add(splitDocuments);
+            log.info("本地知识库初始化完成：{} 个文档片段", splitDocuments.size());
         } catch (Exception e) {
             log.error("本地知识库向量化失败（请确认已拉取 embedding 模型 bge-m3），RAG 请求将降级为普通对话：{}", e.getMessage());
         }

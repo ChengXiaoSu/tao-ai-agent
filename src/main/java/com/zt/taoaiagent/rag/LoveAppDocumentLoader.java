@@ -50,12 +50,15 @@ public class LoveAppDocumentLoader {
             for (Resource resource : resources) {
                 // 记录来源文件名，后续作为元数据写入每个文档片段，检索时可据此定位出处
                 String filename = resource.getFilename();
+                // 提取文档倒数第三和第二字作为文档名称
+                String status = filename.substring(filename.length() - 6, filename.length() - 4);
                 // 构建读取器配置：按水平分割线切分文档，忽略代码块和引用块，并附加来源文件名
                 MarkdownDocumentReaderConfig config = MarkdownDocumentReaderConfig.builder()
                         .withHorizontalRuleCreateDocument(true)   // 遇到水平分割线(---)时切成新的 Document
                         .withIncludeCodeBlock(false)              // 忽略代码块内容
                         .withIncludeBlockquote(false)             // 忽略引用块内容
                         .withAdditionalMetadata("filename", filename) // 给每个 Document 附加来源文件名元数据
+                        .withAdditionalMetadata("status", status)
                         .build();
                 MarkdownDocumentReader reader = new MarkdownDocumentReader(resource, config);
                 // reader.get() 按上述规则把 Markdown 拆分为多个文档片段，合并到结果列表
