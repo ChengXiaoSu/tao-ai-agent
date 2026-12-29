@@ -152,6 +152,12 @@
             <version>9.1.0</version>
             <scope>test</scope>
         </dependency>
+        <!--MCP服务（Spring AI 1.0.0 正式版坐标，版本由 spring-ai-bom 统一管理）-->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-starter-mcp-client</artifactId>
+        </dependency>
+
 
         <dependency>
             <groupId>org.postgresql</groupId>
