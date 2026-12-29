@@ -30,6 +30,10 @@ spring:
       client:
         # 首次 npx 启动 MCP 服务器需下载 npm 包，默认 20s 容易超时
         request-timeout: 60s
+        #sse:
+          #connections:
+            #server1:
+              #url: http://localhost:8127
         stdio:
           # Spring AI 1.0.0 中该配置项为 servers-configuration（M6 旧版为 server-configuration）
           servers-configuration: classpath:mcp-servers.json
