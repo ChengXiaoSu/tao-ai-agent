@@ -1,0 +1,9 @@
+spring:
+  application:
+    name: tao-image-search-mcp-server
+  profiles:
+    active: sse
+    # 加载本地私有配置 application-local.yml（已被 .gitignore 忽略）
+    include: local
+server:
+  port: 8127
