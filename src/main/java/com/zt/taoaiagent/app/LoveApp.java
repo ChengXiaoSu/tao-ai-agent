@@ -20,6 +20,7 @@ import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+import reactor.core.publisher.Flux;
 
 import java.io.File;
 import java.util.List;
@@ -133,6 +134,16 @@ public class LoveApp {
         // 提取模型返回的第一条结果文本（空响应时返回空串并告警，避免 NPE）
         return extractContent(response);
     }
+
+    public Flux<String> doChatByStream(String message, String chatId) {
+        return chatClient
+                .prompt()
+                .user(message)
+                .advisors(spec -> spec.param(ChatMemory.CONVERSATION_ID, chatId))
+                .stream()
+                .content();
+    }
+
 
     /**
      * 安全提取模型输出文本：DeepSeek 返回空 choices、内容被过滤或流式异常时，
